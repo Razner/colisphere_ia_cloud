@@ -1,0 +1,12 @@
+{
+  "date_demande": "2026-05-01T02:02:00+0000",
+  "depot_id": "LYN",
+  "code_postal": "69003",
+  "poids_kg": 3.89,
+  "distance_km": 19.7,
+  "creneau_debut": "2026-05-01T05:10:00+0000",
+  "creneau_fin": "2026-05-01T07:10:00+0000",
+  "meteo_zone": "normal",
+  "indice_congestion": 21,
+  "charge_depot_pct": 73
+}

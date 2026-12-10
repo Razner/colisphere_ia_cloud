@@ -1,0 +1,190 @@
+{
+  "etape": "S1 - pipeline provisoire (test final non utilisé)",
+  "donnees": {
+    "fichier": "data/livraisons.csv",
+    "sha256": "16232d09df044f1434e7e6efbe5e523250ef255e36d11aef9f1da019d049d281",
+    "lignes": 25000,
+    "colonnes": [
+      "colis_id",
+      "date_demande",
+      "depot_id",
+      "code_postal",
+      "poids_kg",
+      "distance_km",
+      "creneau_debut",
+      "creneau_fin",
+      "meteo_zone",
+      "indice_congestion",
+      "charge_depot_pct",
+      "actual_delivery_at",
+      "is_late"
+    ]
+  },
+  "decoupage": {
+    "critere": "date_demande (UTC), chronologique, sans mélange",
+    "entrainement": {
+      "debut": "2026-01-01 00:00:00+00:00",
+      "fin": "2026-04-30 23:45:00+00:00",
+      "borne_exclue": "2026-05-01 00:00:00+00:00",
+      "n": 16664,
+      "taux_retard": 0.1787
+    },
+    "validation": {
+      "debut": "2026-05-01 00:05:00+00:00",
+      "fin": "2026-05-31 23:55:00+00:00",
+      "borne_exclue": "2026-06-01 00:00:00+00:00",
+      "n": 4267,
+      "taux_retard": 0.2861
+    },
+    "test_final": {
+      "debut": "2026-06-01 00:11:00+00:00",
+      "fin": "2026-06-30 23:54:00+00:00",
+      "n": 4069,
+      "statut": "non utilisé (réservé à S2)"
+    }
+  },
+  "variables_entree": [
+    "date_demande",
+    "depot_id",
+    "code_postal",
+    "poids_kg",
+    "distance_km",
+    "creneau_debut",
+    "creneau_fin",
+    "meteo_zone",
+    "indice_congestion",
+    "charge_depot_pct"
+  ],
+  "variables_modele": {
+    "numeriques": [
+      "poids_kg",
+      "distance_km",
+      "indice_congestion",
+      "charge_depot_pct",
+      "duree_creneau_min",
+      "delai_avant_creneau_h"
+    ],
+    "categorielles": [
+      "depot_id",
+      "code_postal",
+      "meteo_zone"
+    ],
+    "heures": [
+      "heure_demande",
+      "heure_creneau_debut",
+      "heure_creneau_fin"
+    ]
+  },
+  "variables_exclues": {
+    "actual_delivery_at": "inconnue à la demande (fuite de cible)",
+    "is_late": "cible",
+    "colis_id": "identifiant sans valeur prédictive",
+    "mois/semaine": "non extrapolables, la dérive mai-juin serait apprise comme un effet calendaire"
+  },
+  "graine": 42,
+  "modele_retenu": "logreg",
+  "hyperparametres": {
+    "naif_majoritaire": {
+      "strategy": "most_frequent"
+    },
+    "logreg": {
+      "C": 1.0,
+      "max_iter": 1000,
+      "solver": "lbfgs",
+      "penalty": "l2"
+    },
+    "random_forest": {
+      "n_estimators": 300,
+      "min_samples_leaf": 20,
+      "max_features": "sqrt"
+    },
+    "random_forest_profonde": {
+      "n_estimators": 300,
+      "min_samples_leaf": 1,
+      "max_features": "sqrt",
+      "role": "diagnostic de surapprentissage"
+    },
+    "hist_gradient_boosting": {
+      "learning_rate": 0.05,
+      "max_iter": 200,
+      "max_leaf_nodes": 15,
+      "min_samples_leaf": 50,
+      "l2_regularization": 1.0,
+      "early_stopping": false
+    }
+  },
+  "critere_selection": "rappel maximal sous contrainte de précision >= 0.5 sur la validation (seuil propre à chaque modèle) ; ROC-AUC en garde-fou",
+  "seuil_decision": 0.2088,
+  "metriques_validation": {
+    "val@0.5": {
+      "seuil": 0.5,
+      "precision": 0.706,
+      "rappel": 0.4758,
+      "f1": 0.5685,
+      "f2": 0.509,
+      "roc_auc": 0.8406,
+      "pr_auc": 0.6873,
+      "taux_alerte": 0.1929,
+      "tn": 2804,
+      "fp": 242,
+      "fn": 640,
+      "tp": 581,
+      "fit_s": 0.48
+    },
+    "val@seuil_P50": {
+      "seuil": 0.2088,
+      "precision": 0.502,
+      "rappel": 0.8419,
+      "f1": 0.6289,
+      "f2": 0.7415,
+      "roc_auc": 0.8406,
+      "pr_auc": 0.6873,
+      "taux_alerte": 0.48,
+      "tn": 2026,
+      "fp": 1020,
+      "fn": 193,
+      "tp": 1028,
+      "fit_s": 0.48
+    }
+  },
+  "reference_tout_en_alerte_validation": {
+    "seuil": 0.5,
+    "precision": 0.2861,
+    "rappel": 1.0,
+    "f1": 0.445,
+    "f2": 0.6671,
+    "roc_auc": 0.5,
+    "pr_auc": 0.2861,
+    "taux_alerte": 1.0,
+    "tn": 0,
+    "fp": 3046,
+    "fn": 0,
+    "tp": 1221
+  },
+  "calibration_globale": {
+    "proba_moyenne_validation": 0.2728,
+    "taux_retard_reel_validation": 0.2861,
+    "proba_moyenne_train": 0.1787,
+    "taux_retard_reel_train": 0.1787
+  },
+  "durees_entrainement_s": {
+    "naif_majoritaire": 0.06,
+    "logreg": 0.48,
+    "random_forest": 0.52,
+    "random_forest_profonde": 0.65,
+    "hist_gradient_boosting": 0.26
+  },
+  "environnement": {
+    "python": "3.12.3",
+    "plateforme": "Linux-7.0.0-38-generic-x86_64-with-glibc2.39",
+    "scikit-learn": "1.7.2",
+    "pandas": "2.3.3",
+    "numpy": "2.2.6",
+    "joblib": "1.5.3",
+    "matplotlib": "3.10.8"
+  },
+  "artefacts": {
+    "pipeline": "pipeline_retard.joblib",
+    "sha256_pipeline": "40366bef2d1b17c567c0ec93661e9205113c4df4b820f2482049bcfc7f100bb1"
+  }
+}

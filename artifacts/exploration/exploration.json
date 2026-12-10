@@ -1,0 +1,317 @@
+{
+  "volume": {
+    "lignes": 25000,
+    "colonnes": 13
+  },
+  "types": {
+    "colis_id": "object",
+    "date_demande": "datetime64[ns, UTC]",
+    "depot_id": "object",
+    "code_postal": "string",
+    "poids_kg": "float64",
+    "distance_km": "float64",
+    "creneau_debut": "datetime64[ns, UTC]",
+    "creneau_fin": "datetime64[ns, UTC]",
+    "meteo_zone": "object",
+    "indice_congestion": "int64",
+    "charge_depot_pct": "int64",
+    "actual_delivery_at": "datetime64[ns, UTC]",
+    "is_late": "int64"
+  },
+  "valeurs_manquantes": {
+    "colis_id": 0,
+    "date_demande": 0,
+    "depot_id": 0,
+    "code_postal": 0,
+    "poids_kg": 0,
+    "distance_km": 0,
+    "creneau_debut": 0,
+    "creneau_fin": 0,
+    "meteo_zone": 0,
+    "indice_congestion": 0,
+    "charge_depot_pct": 0,
+    "actual_delivery_at": 0,
+    "is_late": 0
+  },
+  "doublons_lignes": 0,
+  "doublons_colis_id": 0,
+  "codes_postaux_longueur": {
+    "5": 25000
+  },
+  "modalites": {
+    "depot_id": {
+      "LYN": 11133,
+      "LIL": 7566,
+      "MRS": 6301
+    },
+    "meteo_zone": {
+      "normal": 18557,
+      "pluie": 5014,
+      "fortes_pluies": 1429
+    },
+    "code_postal": {
+      "69003": 3536,
+      "69100": 3324,
+      "01000": 2609,
+      "59000": 2374,
+      "59100": 2265,
+      "13001": 1999,
+      "13090": 1917,
+      "62000": 1794,
+      "42000": 1664,
+      "83000": 1436,
+      "80000": 1133,
+      "84000": 949
+    }
+  },
+  "numeriques": {
+    "poids_kg": {
+      "count": 25000.0,
+      "mean": 3.5,
+      "std": 2.91,
+      "min": 0.17,
+      "25%": 1.66,
+      "50%": 2.69,
+      "75%": 4.4,
+      "max": 32.0
+    },
+    "distance_km": {
+      "count": 25000.0,
+      "mean": 38.43,
+      "std": 21.94,
+      "min": 2.0,
+      "25%": 20.6,
+      "50%": 36.5,
+      "75%": 54.7,
+      "max": 104.4
+    },
+    "indice_congestion": {
+      "count": 25000.0,
+      "mean": 42.41,
+      "std": 17.01,
+      "min": 0.0,
+      "25%": 31.0,
+      "50%": 42.0,
+      "75%": 54.0,
+      "max": 100.0
+    },
+    "charge_depot_pct": {
+      "count": 25000.0,
+      "mean": 66.86,
+      "std": 14.35,
+      "min": 20.0,
+      "25%": 57.0,
+      "50%": 67.0,
+      "75%": 77.0,
+      "max": 100.0
+    }
+  },
+  "codes_postaux_par_depot": {
+    "LIL": [
+      "59000",
+      "59100",
+      "62000",
+      "80000"
+    ],
+    "LYN": [
+      "01000",
+      "42000",
+      "69003",
+      "69100"
+    ],
+    "MRS": [
+      "13001",
+      "13090",
+      "83000",
+      "84000"
+    ]
+  },
+  "cible": {
+    "effectifs": {
+      "0": 19631,
+      "1": 5369
+    },
+    "taux_retard": 0.2148
+  },
+  "coherence_cible": {
+    "regle": "is_late == (actual_delivery_at > creneau_fin)",
+    "incoherences": 0,
+    "livraisons_exactement_a_la_fin_du_creneau": 89,
+    "livraisons_avant_debut_creneau": 0,
+    "creneau_fin_apres_debut": true,
+    "creneau_debut_apres_demande": true,
+    "fichier_trie_par_date_demande": true
+  },
+  "dynamique_mensuelle": [
+    {
+      "mois": "2026-01",
+      "n": 4297,
+      "taux_retard": 0.178,
+      "charge_moy": 62.518,
+      "congestion_moy": 42.637,
+      "distance_moy": 38.929,
+      "poids_moy": 3.514
+    },
+    {
+      "mois": "2026-02",
+      "n": 3896,
+      "taux_retard": 0.176,
+      "charge_moy": 62.51,
+      "congestion_moy": 42.083,
+      "distance_moy": 38.299,
+      "poids_moy": 3.475
+    },
+    {
+      "mois": "2026-03",
+      "n": 4283,
+      "taux_retard": 0.184,
+      "charge_moy": 62.871,
+      "congestion_moy": 42.26,
+      "distance_moy": 38.119,
+      "poids_moy": 3.476
+    },
+    {
+      "mois": "2026-04",
+      "n": 4188,
+      "taux_retard": 0.176,
+      "charge_moy": 62.653,
+      "congestion_moy": 42.356,
+      "distance_moy": 38.304,
+      "poids_moy": 3.502
+    },
+    {
+      "mois": "2026-05",
+      "n": 4267,
+      "taux_retard": 0.286,
+      "charge_moy": 75.647,
+      "congestion_moy": 42.577,
+      "distance_moy": 38.274,
+      "poids_moy": 3.515
+    },
+    {
+      "mois": "2026-06",
+      "n": 4069,
+      "taux_retard": 0.288,
+      "charge_moy": 74.938,
+      "congestion_moy": 42.497,
+      "distance_moy": 38.659,
+      "poids_moy": 3.535
+    }
+  ],
+  "taux_retard_par_modalite": {
+    "depot_id": {
+      "LIL": 0.221,
+      "LYN": 0.155,
+      "MRS": 0.313
+    },
+    "meteo_zone": {
+      "fortes_pluies": 0.409,
+      "normal": 0.183,
+      "pluie": 0.278
+    },
+    "code_postal": {
+      "01000": 0.18,
+      "13001": 0.257,
+      "13090": 0.292,
+      "42000": 0.21,
+      "59000": 0.173,
+      "59100": 0.204,
+      "62000": 0.251,
+      "69003": 0.124,
+      "69100": 0.14,
+      "80000": 0.308,
+      "83000": 0.354,
+      "84000": 0.412
+    },
+    "duree_creneau_min": {
+      "90.0": 0.355,
+      "120.0": 0.212,
+      "180.0": 0.051
+    }
+  },
+  "taux_retard_par_mois_et_depot": [
+    {
+      "mois": "2026-01",
+      "LIL": 0.173,
+      "LYN": 0.132,
+      "MRS": 0.266
+    },
+    {
+      "mois": "2026-02",
+      "LIL": 0.176,
+      "LYN": 0.124,
+      "MRS": 0.265
+    },
+    {
+      "mois": "2026-03",
+      "LIL": 0.175,
+      "LYN": 0.133,
+      "MRS": 0.283
+    },
+    {
+      "mois": "2026-04",
+      "LIL": 0.201,
+      "LYN": 0.114,
+      "MRS": 0.258
+    },
+    {
+      "mois": "2026-05",
+      "LIL": 0.294,
+      "LYN": 0.209,
+      "MRS": 0.412
+    },
+    {
+      "mois": "2026-06",
+      "LIL": 0.3,
+      "LYN": 0.217,
+      "MRS": 0.402
+    }
+  ],
+  "retard_par_tranche_de_charge_et_periode": {
+    "jan-avr": {
+      "(0, 55]": 0.089,
+      "(55, 63]": 0.133,
+      "(63, 70]": 0.181,
+      "(70, 79]": 0.261,
+      "(79, 100]": 0.404
+    },
+    "mai-juin": {
+      "(0, 55]": 0.083,
+      "(55, 63]": 0.131,
+      "(63, 70]": 0.174,
+      "(70, 79]": 0.267,
+      "(79, 100]": 0.435
+    }
+  },
+  "periodes": {
+    "entrainement": {
+      "debut": "2026-01-01 00:00:00+00:00",
+      "fin": "2026-04-30 23:45:00+00:00",
+      "effectif": 16664,
+      "retards": 2978,
+      "taux_retard": 0.1787,
+      "charge_depot_moy": 62.64
+    },
+    "validation": {
+      "debut": "2026-05-01 00:05:00+00:00",
+      "fin": "2026-05-31 23:55:00+00:00",
+      "effectif": 4267,
+      "retards": 1221,
+      "taux_retard": 0.2861,
+      "charge_depot_moy": 75.65
+    },
+    "test_final": {
+      "debut": "2026-06-01 00:11:00+00:00",
+      "fin": "2026-06-30 23:54:00+00:00",
+      "effectif": 4069,
+      "retards": 1170,
+      "taux_retard": 0.2875,
+      "charge_depot_moy": 74.94
+    },
+    "bornes": {
+      "train_strictement_avant": "2026-05-01 00:00:00+00:00",
+      "validation_strictement_avant": "2026-06-01 00:00:00+00:00"
+    }
+  },
+  "empreinte_donnees_sha256": "16232d09df044f1434e7e6efbe5e523250ef255e36d11aef9f1da019d049d281"
+}

@@ -1,0 +1,5 @@
+modele,auc_cv_chrono_moy,auc_cv_chrono_std,auc_train,auc_validation,ecart_train_cv,ecart_cv_validation
+logreg,0.839,0.005,0.8458,0.8406,0.0068,-0.0016
+random_forest,0.8132,0.0076,0.8922,0.822,0.079,-0.0088
+random_forest_profonde,0.8025,0.0078,1.0,0.81,0.1975,-0.0075
+hist_gradient_boosting,0.8283,0.0133,0.8827,0.8357,0.0544,-0.0074

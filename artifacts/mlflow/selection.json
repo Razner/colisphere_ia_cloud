@@ -1,0 +1,23 @@
+{
+    "run_id": "b03a5347b2224d0cb009006c2fde8078",
+    "run_name": "logreg_C_0.1",
+    "model_uri": "runs:/b03a5347b2224d0cb009006c2fde8078/model",
+    "seuil_decision": 0.20996905971023438,
+    "critere": "Rappel maximal avec précision >= 0.50, puis F2, ROC-AUC et temps.",
+    "test_evalue": true,
+    "metriques_test": {
+        "accuracy": 0.7090194150897027,
+        "precision": 0.49638802889576883,
+        "recall": 0.8222222222222222,
+        "f1": 0.6190476190476191,
+        "f2": 0.7268056814747658,
+        "roc_auc": 0.8324125914329432,
+        "pr_auc": 0.6716763234158645,
+        "tn": 1923,
+        "fp": 976,
+        "fn": 208,
+        "tp": 962,
+        "retards_manques": 208,
+        "fausses_alertes": 976
+    }
+}

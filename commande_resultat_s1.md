@@ -243,3 +243,234 @@ Même empreinte du fichier joblib : True (un pickle peut différer sans que le m
 - Quelqu'un d'autre peut donc refaire le même travail et obtenir les mêmes chiffres.
 
 ---
+
+# Colisphère · S2 — Optimisation, comparaison et suivi avec MLflow
+
+Objectif : comparer plusieurs configurations de modèles, sélectionner le meilleur sur la validation, puis assurer son suivi et sa réutilisation avec MLflow.
+
+La S1 avait retenu provisoirement la régression logistique. En S2, on a approfondi la comparaison avec neuf configurations réparties sur trois familles de modèles. Le meilleur modèle reste la régression logistique, avec `C = 0.1`.
+
+---
+
+## 5. Lancer le serveur MLflow
+
+Dans un premier terminal, depuis la racine du projet :
+
+```bash
+mkdir -p artifacts/mlflow/files
+
+uv run --locked mlflow server --host 127.0.0.1 --port 5000 --workers 1 --backend-store-uri sqlite:///artifacts/mlflow/tracking.db --serve-artifacts --artifacts-destination ./artifacts/mlflow/files
+```
+
+Dans un deuxième terminal :
+
+```bash
+export MLFLOW_TRACKING_URI=http://127.0.0.1:5000
+curl -fsS "$MLFLOW_TRACKING_URI/health"
+```
+
+Interface MLflow :
+
+```text
+http://127.0.0.1:5000
+```
+
+Le serveur MLflow fonctionne localement. Les expériences et les exécutions sont enregistrées dans une base SQLite, tandis que les artefacts sont stockés dans `artifacts/mlflow/files`.
+
+---
+
+## 6. Entraîner et comparer neuf configurations
+
+Commande :
+
+```bash
+uv run --locked python src/entrainement_mlflow.py
+```
+
+Neuf configurations ont été testées :
+
+| Famille | Configurations |
+|---|---|
+| Régression logistique | C = 0.1, 1 et 10 |
+| Random Forest | 150 arbres ; 300 arbres ; 300 arbres avec feuilles plus petites |
+| HistGradientBoosting | 100 itérations ; 200 itérations ; 150 itérations avec un taux d'apprentissage de 0.08 |
+
+Les trois familles utilisent le même découpage chronologique :
+
+- Entraînement : janvier à avril, 16 664 lignes.
+- Validation : mai, 4 267 lignes.
+- Test : juin, 4 069 lignes.
+
+Empreinte SHA-256 des données :
+
+```text
+16232d09df044f1434e7e6efbe5e523250ef255e36d11aef9f1da019d049d281
+```
+
+Résultats sur la validation :
+
+| Modèle | Rappel | Précision | F2 | Faux négatifs | Fausses alertes |
+|---|---:|---:|---:|---:|---:|
+| LogReg C = 0.1 | 84.8 % | 50.0 % | 74.4 % | 186 | 1 035 |
+| LogReg C = 1 | 84.2 % | 50.2 % | 74.1 % | 193 | 1 020 |
+| LogReg C = 10 | 84.3 % | 50.2 % | 74.2 % | 192 | 1 019 |
+| Random Forest 150 | 79.8 % | 50.2 % | 71.3 % | 247 | 968 |
+| Random Forest 300 | 80.7 % | 50.2 % | 71.9 % | 236 | 978 |
+| Random Forest 300, feuilles 10 | 80.8 % | 50.2 % | 72.0 % | 235 | 977 |
+| HistGradientBoosting 100 | 80.9 % | 50.3 % | 72.1 % | 233 | 975 |
+| HistGradientBoosting 200 | 83.3 % | 50.2 % | 73.6 % | 204 | 1 010 |
+| HistGradientBoosting 150, lr = 0.08 | 83.3 % | 50.2 % | 73.6 % | 204 | 1 010 |
+
+Le meilleur modèle est :
+
+```text
+Modèle : logreg_C_0.1
+Run ID : b03a5347b2224d0cb009006c2fde8078
+URI : runs:/b03a5347b2224d0cb009006c2fde8078/model
+Seuil : 0.20996905971023438
+```
+
+Ce choix suit le critère défini : maximiser le rappel tout en conservant une précision d'au moins 50 %.
+
+- La régression logistique avec C = 0.1 obtient le meilleur rappel et le meilleur F2.
+- Les modèles Random Forest sont moins performants sur la validation.
+- HistGradientBoosting se rapproche de la régression logistique, mais ne la dépasse pas.
+- Le seuil retenu est proche de 0.21, comme en S1.
+
+Les paramètres, métriques, informations sur les données, matrices de confusion et modèles ont été enregistrés dans MLflow.
+
+---
+
+## 7. Évaluer le modèle sélectionné sur le test final
+
+Le jeu de test de juin n'a pas servi à choisir le modèle ni son seuil. Il est utilisé une seule fois pour mesurer les performances finales.
+
+Résultats :
+
+| Métrique | Résultat |
+|---|---:|
+| Accuracy | 70.90 % |
+| Précision | 49.64 % |
+| Rappel | 82.22 % |
+| F1-score | 61.90 % |
+| F2-score | 72.68 % |
+| ROC-AUC | 83.24 % |
+| PR-AUC | 67.17 % |
+
+Matrice de confusion :
+
+| | Prédit sans retard | Prédit en retard |
+|---|---:|---:|
+| Réel sans retard | 1 923 | 976 |
+| Réel en retard | 208 | 962 |
+
+Sur les 1 170 retards réels du jeu de test :
+
+- 962 retards sont détectés.
+- 208 retards ne sont pas détectés.
+- 976 colis sans retard déclenchent une fausse alerte.
+
+Le rappel reste élevé : le modèle détecte environ 82 % des retards. En contrepartie, il génère un nombre important de fausses alertes.
+
+Ce compromis correspond à notre objectif : mieux vaut détecter un maximum de retards, même si certaines alertes sont incorrectes.
+
+---
+
+## 8. Recharger le modèle sans réentraînement
+
+Commande :
+
+```bash
+uv run --locked python src/verifier_mlflow.py
+```
+
+Résultat :
+
+```text
+Chargement du modèle : runs:/b03a5347b2224d0cb009006c2fde8078/model
+
+==============================
+VERIFICATION DU MODELE
+==============================
+Run ID : b03a5347b2224d0cb009006c2fde8078
+URI : runs:/b03a5347b2224d0cb009006c2fde8078/model
+Nombre de prédictions : 200
+Probabilités identiques : True
+Alertes identiques : True
+
+SUCCES : modèle correctement rechargé.
+```
+
+Le modèle est chargé directement depuis MLflow.
+
+- Aucune étape d'entraînement n'est relancée.
+- Les 200 probabilités obtenues sont identiques aux probabilités de référence.
+- Les 200 alertes sont également identiques.
+- Le modèle peut donc être réutilisé dans un autre processus.
+
+Cette vérification confirme que le modèle enregistré dans MLflow est exploitable indépendamment du script d'entraînement.
+
+---
+
+## 9. Vérifier la persistance après redémarrage de MLflow
+
+Pour vérifier que les résultats ne disparaissent pas à l'arrêt du serveur :
+
+1. Arrêter le serveur MLflow avec `Ctrl + C`.
+2. Relancer le serveur avec la même commande que dans la section 5.
+3. Dans un deuxième terminal, relancer la vérification :
+
+```bash
+export MLFLOW_TRACKING_URI=http://127.0.0.1:5000
+
+uv run --locked python src/verifier_mlflow.py
+```
+
+Résultat après redémarrage :
+
+```text
+Chargement du modèle : runs:/b03a5347b2224d0cb009006c2fde8078/model
+
+==============================
+VERIFICATION DU MODELE
+==============================
+Run ID : b03a5347b2224d0cb009006c2fde8078
+URI : runs:/b03a5347b2224d0cb009006c2fde8078/model
+Nombre de prédictions : 200
+Probabilités identiques : True
+Alertes identiques : True
+
+SUCCES : modèle correctement rechargé.
+```
+
+Le modèle est toujours disponible après le redémarrage du serveur.
+
+- L'expérience MLflow a été conservée.
+- Le Run ID est resté identique.
+- Le modèle a été retrouvé sans nouvel entraînement.
+- Les probabilités et les alertes sont restées identiques.
+
+La base SQLite et le stockage des artefacts assurent donc la persistance des résultats.
+
+---
+
+## 10. Bilan de la S2
+
+La S2 est terminée et les vérifications ont réussi.
+
+Ce qui a été réalisé :
+- Neuf configurations testées sur trois familles de modèles.
+- Comparaison des performances sur le jeu de validation.
+- Sélection de la régression logistique avec C = 0.1.
+- Seuil de décision retenu : environ 0.210.
+- Évaluation finale sur le jeu de test de juin.
+- Enregistrement des expériences, paramètres, métriques et modèles dans MLflow.
+- Rechargement du modèle sans réentraînement.
+- Vérification de l'identité de 200 prédictions.
+- Vérification de la persistance après redémarrage du serveur MLflow.
+
+Le modèle final obtient un rappel de 82.22 % et un ROC-AUC de 83.24 % sur le jeu de test.
+
+La S1 avait permis de construire un premier modèle reproductible. La S2 a permis d'approfondir la comparaison, de sélectionner une configuration optimisée et de mettre en place un suivi expérimental avec MLflow.
+
+Conclusion : le modèle est entraîné, évalué, enregistré, rechargeable et persistant après redémarrage de MLflow.

@@ -186,3 +186,162 @@ Sans l'un des deux, le registre est cassé.
 - Les données sont synthétiques.
 - La charge des dépôts monte en mai. Le taux de retard passe de 18 % à 29 %. Les modèles sont entraînés surtout sur la période calme.
 - Le seuil donne beaucoup de fausses alertes, environ une sur deux. C'est un choix : rater un retard coûte plus cher.
+
+---
+
+## M04 · Créer le service et charger le champion
+
+### Objectif
+
+Créer un service FastAPI capable de charger automatiquement le modèle associé à l'alias `champion` au démarrage.
+
+### Configuration
+
+Le service utilise les variables d'environnement suivantes.
+
+| Variable | Valeur |
+|---|---|
+| `MLFLOW_TRACKING_URI` | `http://127.0.0.1:5000` |
+| `MODEL_NAME` | `Colisphere-Retard` |
+
+Le serveur FastAPI écoute sur `http://127.0.0.1:8001`.
+
+### Chargement du modèle
+
+Le chargement est effectué au démarrage du service avec la fonction `lifespan`.
+
+Le service récupère la version associée à l'alias `champion`, charge le modèle en mémoire et conserve ses informations dans `app.state`.
+
+Le modèle chargé est la version 1.
+
+- Run ID : `b03a5347b2224d0cb009006c2fde8078`
+- Alias : `champion`
+- Seuil : 0,5
+
+Le modèle n'est pas rechargé à chaque requête.
+
+### Routes disponibles
+
+| Route | Méthode | Fonction |
+|---|---|---|
+| `/health` | GET | Vérifier que le service répond |
+| `/model/info` | GET | Consulter les informations du modèle chargé |
+
+Les deux routes ont été testées avec succès.
+
+---
+
+## M05 · Valider les demandes et exposer les prédictions
+
+### Validation des demandes
+
+Les classes Pydantic `Demande` et `Lot` permettent de contrôler les données reçues.
+
+La demande contient dix champs correspondant aux informations disponibles au moment de la livraison.
+
+Les contrôles portent notamment sur les types, les valeurs autorisées, les dates avec fuseau horaire et la cohérence du créneau.
+
+Les champs supplémentaires sont interdits. Un lot doit contenir entre 1 et 1 000 observations.
+
+### Fonction d'inférence
+
+La fonction d'inférence construit un DataFrame à partir des demandes reçues.
+
+Elle réutilise le pipeline chargé depuis le registre, sans réajuster les transformations.
+
+La méthode `predict_proba` est appelée une seule fois pour les observations du lot. La colonne correspondant à la classe 1 est identifiée à partir de `classes_`.
+
+Le seuil enregistré dans MLflow est appliqué. Une probabilité égale au seuil est considérée comme un retard prédit.
+
+Les résultats sont retournés dans le même ordre que les demandes.
+
+### Routes de prédiction
+
+| Route | Méthode | Fonction |
+|---|---|---|
+| `/predict` | POST | Prédire le retard d'une demande |
+| `/predict/batch` | POST | Prédire le retard de plusieurs demandes |
+
+La route individuelle et la route groupée ont été testées.
+
+Un premier test groupé a retourné une réponse HTTP 200 avec une probabilité de retard de 0,38117 et une décision de 0.
+
+### Gestion des erreurs
+
+Les erreurs de validation sont rejetées avant l'inférence avec un statut HTTP 422.
+Les erreurs internes pendant l'inférence sont journalisées côté serveur et retournent un message générique avec un statut HTTP 500.
+Les routes inexistantes retournent un statut 404. Une méthode non autorisée retourne un statut 405.
+
+---
+
+## M06 · Tester le service et documenter son fonctionnement
+
+### A. Dépendance à MLflow
+
+Le service a été testé avec MLflow actif, puis après l'arrêt du serveur MLflow.
+Lorsque le modèle est déjà chargé, le service continue à répondre aux demandes même si MLflow est arrêté. Les informations du modèle restent accessibles avec `/model/info` et les prédictions continuent à fonctionner.
+La modification de l'alias `champion` dans le registre ne modifie pas automatiquement le modèle déjà chargé en mémoire.
+Sans redémarrage de FastAPI, le service continue donc à utiliser la version précédemment chargée.
+Après redémarrage de FastAPI, le service relit l'alias dans le registre et charge la version qui lui est associée.
+Le retour de l'alias `champion` vers la version 1, suivi du redémarrage du service, permet de restaurer le modèle retenu.
+Cette expérience confirme qu'un changement d'alias ne suffit pas à modifier un modèle déjà chargé. Un redémarrage du service est nécessaire pour prendre en compte la nouvelle version.
+
+---
+
+### B. Comparaison des performances
+
+Le script `src/api/benchmark.py` compare les prédictions individuelles et les prédictions groupées.
+Le test utilise 100 demandes identiques issues de `tests/demande.json`.
+Quelques requêtes d'échauffement sont effectuées avant les mesures. Chaque série est ensuite répétée trois fois
+Les temps sont mesurés avec `perf_counter`.
+
+---
+
+### Résultats
+
+| Répétition | 100 appels individuels | 1 appel groupé |
+|---|---:|---:|
+| 1 | 0,7428 s | 0,0122 s |
+| 2 | 0,9686 s | 0,0105 s |
+| 3 | 0,7720 s | 0,0108 s |
+| Médiane | 0,7720 s | 0,0108 s |
+
+Le traitement groupé est environ 71,54 fois plus rapide sur ce test.
+Les résultats des prédictions individuelles et groupées ont été comparés à chaque répétition.
+Les trois comparaisons ont retourné `True`.
+Les probabilités et les décisions sont donc cohérentes entre les deux modes de traitement pour les 100 demandes testées.
+
+---
+
+### Interprétation
+
+Le traitement groupé réduit le nombre d'échanges HTTP. Au lieu d'envoyer 100 requêtes distinctes, le client envoie une seule requête contenant les 100 observations.
+Le gain mesuré est important dans cet environnement de test.
+Ces résultats dépendent de la machine, de la charge du service et du nombre de demandes. Ils ne garantissent pas le même gain dans toutes les conditions d'utilisation.
+
+---
+
+### C. Recette finale
+
+Les éléments suivants doivent être conservés pour permettre la reprise du projet :
+
+- Le code source du service.
+- Le fichier `uv.lock`.
+- Les identifiants des modèles et des runs.
+- La base de suivi MLflow.
+- Les fichiers des modèles et des runs.
+- Le journal de promotion et de rollback.
+- Les résultats des tests et du benchmark.
+
+La base et les artefacts MLflow doivent être conservés ensemble.
+Les dossiers `.venv` et les éventuels secrets ne doivent pas être transmis.
+La recette finale doit également permettre de vérifier le redémarrage des deux services à partir du README.
+Les quatre routes doivent être testées après redémarrage, ainsi qu'au moins un cas de demande invalide.
+
+---
+
+### Bilan de M06
+
+Le service a été testé avec un registre indisponible après le chargement du modèle, avec un changement d'alias et avec un redémarrage.
+La comparaison des performances confirme l'intérêt du traitement groupé.
+La suite du travail consiste à finaliser les instructions de démarrage dans le README et à refaire une recette complète après arrêt des deux services.

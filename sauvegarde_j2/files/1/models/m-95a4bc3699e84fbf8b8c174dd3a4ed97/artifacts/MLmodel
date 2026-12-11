@@ -1,0 +1,44 @@
+artifact_path: mlflow-artifacts:/1/models/m-95a4bc3699e84fbf8b8c174dd3a4ed97/artifacts
+flavors:
+  python_function:
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.sklearn
+    model_path: model.skops
+    predict_fn: predict
+    python_version: 3.12.3
+  sklearn:
+    code: null
+    pickled_model: model.skops
+    serialization_format: skops
+    sklearn_version: 1.7.2
+    skops_trusted_types:
+    - colisphere_features.FeatureBuilder
+    - sklearn.tree._tree.Tree
+    - sklearn.ensemble._hist_gradient_boosting.predictor.TreePredictor
+is_signature_from_type_hint: false
+mlflow_version: 3.18.1
+model_id: m-95a4bc3699e84fbf8b8c174dd3a4ed97
+model_size_bytes: 131846
+model_uuid: m-95a4bc3699e84fbf8b8c174dd3a4ed97
+prompts: null
+run_id: 4ed20fabfc8447a8b4dfddd63eac040d
+saved_input_example_info:
+  artifact_path: input_example.json
+  pandas_orient: split
+  serving_input_path: serving_input_example.json
+  type: dataframe
+signature:
+  inputs: '[{"type": "datetime", "name": "date_demande", "required": true}, {"type":
+    "string", "name": "depot_id", "required": true}, {"type": "string", "name": "code_postal",
+    "required": true}, {"type": "double", "name": "poids_kg", "required": true}, {"type":
+    "double", "name": "distance_km", "required": true}, {"type": "datetime", "name":
+    "creneau_debut", "required": true}, {"type": "datetime", "name": "creneau_fin",
+    "required": true}, {"type": "string", "name": "meteo_zone", "required": true},
+    {"type": "long", "name": "indice_congestion", "required": true}, {"type": "long",
+    "name": "charge_depot_pct", "required": true}]'
+  outputs: '[{"type": "tensor", "tensor-spec": {"dtype": "int64", "shape": [-1]}}]'
+  params: null
+type_hint_from_example: false
+utc_time_created: '2026-12-10 14:08:47.846539'

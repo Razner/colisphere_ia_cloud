@@ -1,0 +1,28 @@
+{
+  "observations": [
+    {
+      "date_demande": "2026-07-01T08:00:00Z",
+      "depot_id": "LYN",
+      "code_postal": "01000",
+      "poids_kg": 6.1,
+      "distance_km": 49.0,
+      "creneau_debut": "2026-07-01T12:15:00Z",
+      "creneau_fin": "2026-07-01T14:15:00Z",
+      "meteo_zone": "pluie",
+      "indice_congestion": 55,
+      "charge_depot_pct": 80
+    },
+    {
+      "date_demande": "2026-07-01T08:00:00Z",
+      "depot_id": "LYN",
+      "code_postal": "01000",
+      "poids_kg": 6.1,
+      "distance_km": 13,
+      "creneau_debut": "2026-07-01T12:15:00Z",
+      "creneau_fin": "2026-07-01T14:15:00Z",
+      "meteo_zone": "normal",
+      "indice_congestion": 12,
+      "charge_depot_pct": 35
+    }
+  ]
+}

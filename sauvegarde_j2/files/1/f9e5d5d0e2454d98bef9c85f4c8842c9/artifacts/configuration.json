@@ -1,0 +1,8 @@
+{
+  "run_name": "hgb_150_lr008",
+  "famille": "hist_gradient_boosting",
+  "params": {
+    "learning_rate": 0.08,
+    "max_iter": 150
+  }
+}

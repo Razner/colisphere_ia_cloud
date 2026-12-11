@@ -1,0 +1,7 @@
+{
+  "run_name": "logreg_C_10",
+  "famille": "logistic_regression",
+  "params": {
+    "C": 10.0
+  }
+}

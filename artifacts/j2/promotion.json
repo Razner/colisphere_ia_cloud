@@ -1,0 +1,22 @@
+{
+  "champion_avant": "1",
+  "challenger": "2",
+  "controles": {
+    "rechargeable": true,
+    "signature_identique": true,
+    "variables_attendues": true,
+    "preparation_identique": true,
+    "classes_identiques": true,
+    "seuil_documente": true,
+    "metriques_disponibles": true,
+    "qualite_globale": false,
+    "protection_segments": false,
+    "charge_alertes": true
+  },
+  "autorise": false,
+  "motifs_refus": [
+    "qualite_globale",
+    "protection_segments"
+  ],
+  "champion_apres": "1"
+}

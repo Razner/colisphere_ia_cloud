@@ -1,0 +1,25 @@
+{
+  "avant": "1",
+  "demo": "3",
+  "pendant": "3",
+  "ancien_objet_inchange": true,
+  "recharge_different": true,
+  "ecart_max_apres_rechargement": 0.33231592965704354,
+  "exemple_proba_avant": [
+    0.040349,
+    0.515073,
+    0.250458
+  ],
+  "exemple_proba_pendant": [
+    0.025818,
+    0.317795,
+    0.285296
+  ],
+  "apres": "1",
+  "predictions_restaurees": true,
+  "exemple_proba_apres": [
+    0.040349,
+    0.515073,
+    0.250458
+  ]
+}
